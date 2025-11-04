@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>IT Service Request</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Submit IT Service Request</h1>
+  <form id="reqForm">
+    <label>Name: <input name="requester_name" required></label><br>
+    <label>Department: <input name="department"></label><br>
+    <label>Category:
+      <select name="category">
+        <option>Password Reset</option>
+        <option>Printer</option>
+        <option>Software Installation</option>
+        <option>Network</option>
+        <option>Other</option>
+      </select>
+    </label><br>
+    <label>Description:<br><textarea name="description" required></textarea></label><br>
+    <button type="submit">Submit</button>
+  </form>
+
+  <div id="result"></div>
+
+  <script>
+    const api = 'http://localhost:5000/api/requests';
+    document.getElementById('reqForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const form = e.target;
+      const data = Object.fromEntries(new FormData(form));
+      const res = await fetch(api, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(data)
+      });
+      const json = await res.json();
+      if (res.ok) {
+        document.getElementById('result').innerText = 'Submitted! ID: ' + json.id;
+        form.reset();
+      } else {
+        document.getElementById('result').innerText = 'Error: ' + json.error;
+      }
+    });
+  </script>
+</body>
+</html>

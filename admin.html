@@ -1,0 +1,51 @@
+<body>
+    <div class="container">
+      <h1>Requests</h1>
+      <p class="muted small">Admin view — you can update request status below.</p>
+  
+      <div id="list" class="requests-grid"></div>
+    </div>
+  
+    <script>
+      // ...existing JS but update how the card is built...
+      const api = 'http://localhost:5000/api/requests';
+      async function load() {
+        const res = await fetch(api);
+        const rows = await res.json();
+        const list = document.getElementById('list');
+        list.innerHTML = rows.map(r => {
+          const statusClass = (r.status || 'Pending').toLowerCase().includes('resolved') ? 'resolved' :
+                               (r.status || '').toLowerCase().includes('progress') ? 'inprogress' : 'pending';
+          return `
+            <div class="request-card">
+              <div class="request-top">
+                <div>
+                  <div class="request-meta"><b>#${r.id}</b> — ${r.requester_name} <span class="muted">(${r.department || 'N/A'})</span></div>
+                  <div class="request-desc"><em>${r.category}</em><br>${r.description}</div>
+                </div>
+                <div class="center">
+                  <div class="badge ${statusClass}">${r.status || 'Pending'}</div>
+                  <div class="small muted" style="margin-top:8px">${new Date(r.created_at).toLocaleString()}</div>
+                </div>
+              </div>
+              <div style="margin-top:10px" class="actions">
+                <button class="small-btn" onclick="update(${r.id}, 'Pending')">Pending</button>
+                <button class="small-btn primary" onclick="update(${r.id}, 'In Progress')">In Progress</button>
+                <button class="small-btn" onclick="update(${r.id}, 'Resolved')">Resolved</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      async function update(id, status) {
+        await fetch(api + '/' + id + '/status', {
+          method: 'PATCH',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({status})
+        });
+        load();
+      }
+      load();
+    </script>
+  </body>
+  
